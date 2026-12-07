@@ -5,16 +5,21 @@ CONFIG_DIR = Path(__file__).resolve().parent
 PREF_JSON = CONFIG_DIR / "prefs.json" 
 
 DEFAULT_PREFS = {
-    "Service": {
-        "enabled": "false",
-        "local": "true"
-    },
-    "Proxmox": {
-        "url": "https://proxmox.example.com",
-        "user": "root@pam",
-        "token_name": "your_token_name",
-        "api_key": "your_api_key",
-        "verify_ssl": True
+    "Services": {
+        "example_service": {
+            "enabled": False,
+            "type": "example",
+            "connection_info": "Service-specific fields (see the example for your service)"
+        },
+        "Proxmox_1": {
+            "enabled": False,
+            "type": "proxmox",
+            "url": "https://proxmox.example.com",
+            "user": "root@pam",
+            "token_name": "your_token_name",
+            "api_key": "your_api_key",
+            "verify_ssl": True
+        }
     }
 }
 
@@ -40,5 +45,14 @@ def save_config(new_prefs: dict):
     except Exception as e:
         print(f"Error: Failed to save config: {e}")
         
+def get_services(service_type=None):
+    services = {
+            name: service
+            for name, service in prefs["Services"].items()
+            if name != "example_service" and service["enabled"] and (service_type is None or service["type"] == service_type)
+        }
+    
+    return services
+
+
 prefs = load_config()
-save_config(prefs)  # Save the loaded preferences back to the file to ensure defaults are written if missing

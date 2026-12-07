@@ -1,0 +1,15 @@
+import proxmox, json
+import config.config as config
+
+inventory = {}
+
+for name, service in config.get_services("proxmox").items():
+    inventory[name] = proxmox.get_proxmox_inventory(
+        service["url"],
+        service["user"],
+        service["api_key"],
+        service["token_name"],
+        service["verify_ssl"]
+    )
+    
+print(json.dumps(inventory, indent=4))
