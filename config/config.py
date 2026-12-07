@@ -19,7 +19,14 @@ DEFAULT_PREFS = {
             "token_name": "your_token_name",
             "api_key": "your_api_key",
             "verify_ssl": True
-        }
+        },
+        "Unraid_1": {
+            "enabled": False,
+            "type": "unraid",
+            "url": "https://unraid.example.com",
+            "api_key": "your_api_key",
+            "verify_ssl": True
+            }
     }
 }
 
