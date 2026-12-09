@@ -83,7 +83,7 @@ def get_node_list(url, headers, verify_ssl):
     node_list = []
     
     for node in response.json()["data"]:
-        node_list.append({"Node_Name": node["node"], "Node_Status": node["status"]})
+        node_list.append({"name": node["node"], "status": node["status"]})
         
     return node_list
 
@@ -185,7 +185,7 @@ def get_vm_packages(node, vmid, url, headers, verify_ssl, os):
     for line in (status_response.json()["data"].get("out-data") or "").splitlines():
         package_info = line.split()
         if len(package_info) == 2:
-            packages.append({"Package_Name": package_info[0], "Package_Version": package_info[1]})
+            packages.append({"name": package_info[0], "version": package_info[1]})
             
     return packages
 
@@ -253,15 +253,15 @@ def get_proxmox_inventory(url, user, api_key, token_name, verify_ssl):
     nodes = get_node_list(url, headers, verify_ssl)
     
     vms = {
-        node["Node_Name"]: get_vm_list(node["Node_Name"], url, headers, verify_ssl) 
+        node["name"]: get_vm_list(node["name"], url, headers, verify_ssl) 
         for node in nodes
-        if node["Node_Status"] == "online"
+        if node["status"] == "online"
     }
     
     lxcs = {
-        node["Node_Name"]: get_lxc_list(node["Node_Name"], url, headers, verify_ssl) 
+        node["name"]: get_lxc_list(node["name"], url, headers, verify_ssl) 
         for node in nodes
-        if node["Node_Status"] == "online"
+        if node["status"] == "online"
     }
 
     return {
