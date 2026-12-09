@@ -1,7 +1,7 @@
 import api
 import config.config as config
 
-def get_container_and_vm_list(url, api_key, verify_ssl):
+def get_container_and_vm_list(url, api_key, verify_ssl, skip_packages=False):
     headers = {"x-api-key": api_key}
     response = api.make_request(f"{url}/graphql", "POST", 
         headers=headers, 
@@ -56,6 +56,7 @@ def get_unraid_inventory(**kwargs):
     url = kwargs.get("url")
     api_key = kwargs.get("api_key")
     verify_ssl = kwargs.get("verify_ssl")
+    skip_packages = kwargs.get("skip_packages", False)
     
     headers = {"x-api-key": api_key}
     

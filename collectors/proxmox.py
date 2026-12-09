@@ -87,7 +87,7 @@ def get_node_list(url, headers, verify_ssl):
         
     return node_list
 
-def get_vm_list(node, url, headers, verify_ssl):
+def get_vm_list(node, url, headers, verify_ssl, skip_packages=False):
     response = api.make_request(f"{url}/api2/json/nodes/{node}/qemu", 
                         "GET", 
                         headers=headers,
@@ -109,10 +109,12 @@ def get_vm_list(node, url, headers, verify_ssl):
                 print(f"Warning: Failed to retrieve OS info for VM {vm['vmid']} on node {node}: {e}")
                 os_info = DEFAULT_OS_INFO.copy()
                 
-            try:
-                packages = get_vm_packages(node, vm["vmid"], url, headers, verify_ssl, os_info)
-            except (requests.exceptions.RequestException, TimeoutError) as e:
-                print(f"Warning: Failed to retrieve packages for VM {vm['vmid']} on node {node}: {e}")
+                
+            if not skip_packages:
+                try:
+                    packages = get_vm_packages(node, vm["vmid"], url, headers, verify_ssl, os_info)
+                except (requests.exceptions.RequestException, TimeoutError) as e:
+                    print(f"Warning: Failed to retrieve packages for VM {vm['vmid']} on node {node}: {e}")
                 
         vm_list.append({"id": vm["vmid"], 
                         "name": vm.get("name"), 
@@ -209,7 +211,7 @@ def get_vm_status(node, vmid, url, headers, verify_ssl):
     
     return response.json()["data"]["status"]
 
-def get_lxc_list(node, url, headers, verify_ssl):
+def get_lxc_list(node, url, headers, verify_ssl, skip_packages=False):
     response = api.make_request(f"{url}/api2/json/nodes/{node}/lxc", 
                         "GET", 
                         headers=headers,
@@ -264,18 +266,19 @@ def get_proxmox_inventory(**kwargs):
     api_key = kwargs.get("api_key")
     token_name = kwargs.get("token_name")
     verify_ssl = kwargs.get("verify_ssl")
+    skip_packages = kwargs.get("skip_packages", False)
 
     headers = {"Authorization": f"PVEAPIToken={user}!{token_name}={api_key}"}
     nodes = get_node_list(url, headers, verify_ssl)
     
     vms = {
-        node["name"]: get_vm_list(node["name"], url, headers, verify_ssl) 
+        node["name"]: get_vm_list(node["name"], url, headers, verify_ssl, skip_packages=skip_packages) 
         for node in nodes
         if node["status"] == "online"
     }
     
     lxcs = {
-        node["name"]: get_lxc_list(node["name"], url, headers, verify_ssl) 
+        node["name"]: get_lxc_list(node["name"], url, headers, verify_ssl, skip_packages=skip_packages) 
         for node in nodes
         if node["status"] == "online"
     }
