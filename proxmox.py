@@ -103,11 +103,11 @@ def get_vm_list(node, url, headers, verify_ssl):
             if vm["status"] == "running"
             else DEFAULT_OS_INFO.copy()
 )
-        vm_list.append({"VMID": vm["vmid"], 
-                        "VM_Name": vm.get("name"), 
-                        "VM_Status": vm["status"], 
-                        "VM_OS": os,
-                        "VM_PACKAGES": get_vm_packages(node, vm["vmid"], url, headers, verify_ssl, os) 
+        vm_list.append({"id": vm["vmid"], 
+                        "name": vm.get("name"), 
+                        "status": vm["status"], 
+                        "os": os,
+                        "packages": get_vm_packages(node, vm["vmid"], url, headers, verify_ssl, os) 
                         if vm["status"] == "running" else []
                     })
             
@@ -210,9 +210,33 @@ def get_lxc_list(node, url, headers, verify_ssl):
     lxc_list = []
     
     for lxc in response.json()["data"]:
-        lxc_list.append({"LXCID": lxc["vmid"], "LXC_Name": lxc.get("name"), "LXC_Status": lxc["status"]})
+        os, hostname, unprivileged = (
+            get_lxc_config(node, lxc["vmid"], url, headers, verify_ssl)
+            if lxc["status"] == "running"
+            else DEFAULT_OS_INFO.copy()
+        )
+        
+        priveleged = not unprivileged if unprivileged is not None else None
+        
+        lxc_list.append({"id": lxc["vmid"], "name": lxc.get("name"), "os": os, "hostname": hostname, "is_privileged": priveleged, "privileged": priveleged, "status": lxc["status"]})
 
     return lxc_list
+
+def get_lxc_config(node, vmid, url, headers, verify_ssl):
+    response = api.make_request(
+        f"{url}/api2/json/nodes/{node}/lxc/{vmid}/config",
+        "GET",
+        headers=headers,
+        verify=verify_ssl
+    )
+
+    response.raise_for_status()
+    
+    ostype = response.json()["data"].get("ostype", "unknown")
+    hostname = response.json()["data"].get("hostname", "unknown")
+    unprivileged = response.json()["data"].get("unprivileged", "unknown")
+    
+    return ostype, hostname, unprivileged
 
 def get_lxc_status(node, vmid, url, headers, verify_ssl):
     response = api.make_request(f"{url}/api2/json/nodes/{node}/lxc/{vmid}/status/current", 

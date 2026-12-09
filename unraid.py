@@ -34,18 +34,18 @@ def get_container_and_vm_list(url, api_key, verify_ssl):
     
     for container in response.json()["data"]["docker"]["containers"] or []:
         container_list.append({
-            "Container_ID": container["id"],
-            "Container_Name": container.get("names"),
-            "Container_Status": container["status"]
+            "id": container["id"],
+            "name": container.get("names"),
+            "status": container["status"]
         })
         
     vm_list = []
     
     for domain in response.json()["data"]["vms"][ "domains" ] or []:
         vm_list.append({
-            "VM_ID": domain["id"],
-            "VM_Name": domain.get("name"),
-            "VM_Status": domain.get("state")
+            "id": domain["id"],
+            "name": domain.get("name"),
+            "status": domain.get("state")
         })
             
     return container_list, vm_list
