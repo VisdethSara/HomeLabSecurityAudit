@@ -98,17 +98,27 @@ def get_vm_list(node, url, headers, verify_ssl):
     vm_list = []
 
     for vm in response.json()["data"]:
-        os = (
-            get_vm_os(node, vm["vmid"], url, headers, verify_ssl)
-            if vm["status"] == "running"
-            else DEFAULT_OS_INFO.copy()
-)
+        os_info = DEFAULT_OS_INFO.copy()
+        
+        packages = []
+        
+        if vm["status"] == "running":
+            try:
+                os_info = get_vm_os(node, vm["vmid"], url, headers, verify_ssl)
+            except requests.exceptions.RequestException as e:
+                print(f"Warning: Failed to retrieve OS info for VM {vm['vmid']} on node {node}: {e}")
+                os_info = DEFAULT_OS_INFO.copy()
+                
+            try:
+                packages = get_vm_packages(node, vm["vmid"], url, headers, verify_ssl, os_info)
+            except (requests.exceptions.RequestException, TimeoutError) as e:
+                print(f"Warning: Failed to retrieve packages for VM {vm['vmid']} on node {node}: {e}")
+                
         vm_list.append({"id": vm["vmid"], 
                         "name": vm.get("name"), 
                         "status": vm["status"], 
-                        "os": os,
-                        "packages": get_vm_packages(node, vm["vmid"], url, headers, verify_ssl, os) 
-                        if vm["status"] == "running" else []
+                        "os": os_info,
+                        "packages": packages
                     })
             
     return vm_list
@@ -210,15 +220,15 @@ def get_lxc_list(node, url, headers, verify_ssl):
     lxc_list = []
     
     for lxc in response.json()["data"]:
-        os, hostname, unprivileged = (
-            get_lxc_config(node, lxc["vmid"], url, headers, verify_ssl)
-            if lxc["status"] == "running"
-            else DEFAULT_OS_INFO.copy()
-        )
+        try:
+            os, hostname, unprivileged = get_lxc_config(node, lxc["vmid"], url, headers, verify_ssl)
+        except (requests.exceptions.RequestException, TimeoutError) as e:
+            print(f"Warning: Failed to retrieve LXC config for VM {lxc['vmid']} on node {node}: {e}")
+            continue
+
+        privileged = not unprivileged if unprivileged is not None else None
         
-        priveleged = not unprivileged if unprivileged is not None else None
-        
-        lxc_list.append({"id": lxc["vmid"], "name": lxc.get("name"), "os": os, "hostname": hostname, "privileged": priveleged, "status": lxc["status"]})
+        lxc_list.append({"id": lxc["vmid"], "name": lxc.get("name"), "os_type": os, "hostname": hostname, "privileged": privileged, "status": lxc["status"]})
 
     return lxc_list
 
@@ -234,7 +244,7 @@ def get_lxc_config(node, vmid, url, headers, verify_ssl):
     
     ostype = response.json()["data"].get("ostype", "unknown")
     hostname = response.json()["data"].get("hostname", "unknown")
-    unprivileged = response.json()["data"].get("unprivileged", "unknown")
+    unprivileged = response.json()["data"].get("unprivileged", None)
     
     return ostype, hostname, unprivileged
 
