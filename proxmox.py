@@ -218,7 +218,7 @@ def get_lxc_list(node, url, headers, verify_ssl):
         
         priveleged = not unprivileged if unprivileged is not None else None
         
-        lxc_list.append({"id": lxc["vmid"], "name": lxc.get("name"), "os": os, "hostname": hostname, "is_privileged": priveleged, "privileged": priveleged, "status": lxc["status"]})
+        lxc_list.append({"id": lxc["vmid"], "name": lxc.get("name"), "os": os, "hostname": hostname, "privileged": priveleged, "status": lxc["status"]})
 
     return lxc_list
 
