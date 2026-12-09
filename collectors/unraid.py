@@ -14,6 +14,8 @@ def get_container_and_vm_list(url, api_key, verify_ssl):
                             id
                             names
                             status
+                            autoStart
+                            networkSettings
                         }
                     } 
                     vms {
