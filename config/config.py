@@ -26,7 +26,15 @@ DEFAULT_PREFS = {
             "url": "https://unraid.example.com",
             "api_key": "your_api_key",
             "verify_ssl": True
-            }
+        },
+        "NPM_1": {
+            "enabled": False,
+            "type": "npm",
+            "url": "https://npm.example.com",
+            "identity": "me@example.com",
+            "secret": "your_secret",
+            "verify_ssl": True
+        }
     }
 }
 
