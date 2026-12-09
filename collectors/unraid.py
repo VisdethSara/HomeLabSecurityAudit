@@ -52,7 +52,11 @@ def get_container_and_vm_list(url, api_key, verify_ssl):
             
     return container_list, vm_list
 
-def get_unraid_inventory(url, api_key, verify_ssl):
+def get_unraid_inventory(**kwargs):
+    url = kwargs.get("url")
+    api_key = kwargs.get("api_key")
+    verify_ssl = kwargs.get("verify_ssl")
+    
     headers = {"x-api-key": api_key}
     
     containers, vms = get_container_and_vm_list(url, api_key, verify_ssl)

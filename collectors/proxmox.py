@@ -258,7 +258,13 @@ def get_lxc_status(node, vmid, url, headers, verify_ssl):
     
     return response.json()["data"]["status"]
 
-def get_proxmox_inventory(url, user, api_key, token_name, verify_ssl):
+def get_proxmox_inventory(**kwargs):
+    url = kwargs.get("url")
+    user = kwargs.get("user")
+    api_key = kwargs.get("api_key")
+    token_name = kwargs.get("token_name")
+    verify_ssl = kwargs.get("verify_ssl")
+
     headers = {"Authorization": f"PVEAPIToken={user}!{token_name}={api_key}"}
     nodes = get_node_list(url, headers, verify_ssl)
     

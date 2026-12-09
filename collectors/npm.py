@@ -51,7 +51,12 @@ def get_access_lists_list(url, session, verify_ssl):
     
     return response.json()
 
-def get_npm_inventory(url, identity, secret, verify_ssl):
+def get_npm_inventory(**kwargs):
+    url = kwargs.get("url")
+    identity = kwargs.get("identity")
+    secret = kwargs.get("secret")
+    verify_ssl = kwargs.get("verify_ssl")
+    
     session = authenticate(url, identity, secret, verify_ssl)
     
     proxy_hosts = get_host_list(url, session, verify_ssl, "proxy")
