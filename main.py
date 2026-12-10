@@ -1,6 +1,9 @@
-from collectors import proxmox, unraid, npm
-import json, argparse, time
-import config.config as config
+import argparse
+import json
+import time
+
+from collectors import npm, proxmox, unraid
+from config import config
 
 COLLECTORS = {
     "proxmox": proxmox.get_proxmox_inventory,

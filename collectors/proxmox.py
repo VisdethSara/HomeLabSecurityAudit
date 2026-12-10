@@ -1,5 +1,8 @@
-import api, requests, time
-import config.config as config
+import time
+
+import requests
+
+import api
 
 REQUEST_TIMEOUT = 10
 EXECUTION_TIMEOUT = 30

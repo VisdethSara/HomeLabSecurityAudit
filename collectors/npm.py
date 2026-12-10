@@ -1,4 +1,8 @@
-import api, requests, time
+
+import requests
+
+import api
+
 
 def authenticate(url, identity, secret, verify_ssl):
     session = requests.Session()

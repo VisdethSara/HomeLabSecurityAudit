@@ -1,5 +1,5 @@
 import api
-import config.config as config
+
 
 def get_container_and_vm_list(url, api_key, verify_ssl, skip_packages=False):
     headers = {"x-api-key": api_key}
@@ -57,8 +57,6 @@ def get_unraid_inventory(**kwargs):
     api_key = kwargs.get("api_key")
     verify_ssl = kwargs.get("verify_ssl")
     skip_packages = kwargs.get("skip_packages", False)
-    
-    headers = {"x-api-key": api_key}
     
     containers, vms = get_container_and_vm_list(url, api_key, verify_ssl)
     
