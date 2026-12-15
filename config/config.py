@@ -1,8 +1,10 @@
-from pathlib import Path
 import json
+from pathlib import Path
+
+import cryptography
 
 CONFIG_DIR = Path(__file__).resolve().parent
-PREF_JSON = CONFIG_DIR / "prefs.json" 
+PREF_JSON = CONFIG_DIR / "prefs.json"
 
 DEFAULT_PREFS = {
     "Services": {
@@ -59,14 +61,14 @@ def save_config(new_prefs: dict):
             json.dump(new_prefs, file, indent=4)
     except Exception as e:
         print(f"Error: Failed to save config: {e}")
-        
+
 def get_services(service_type=None):
     services = {
             name: service
             for name, service in prefs["Services"].items()
             if name != "example_service" and service["enabled"] and (service_type is None or service["type"] == service_type)
         }
-    
+
     return services
 
 

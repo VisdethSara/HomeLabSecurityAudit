@@ -1,0 +1,16 @@
+[tool.ruff]
+line-length = 110
+indent-width = 4
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = []
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 127
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
