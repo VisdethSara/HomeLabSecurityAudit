@@ -166,7 +166,7 @@ def save_config(new_prefs: dict, save_file=PREF_JSON, passphrase=None):
 
     decrypt_sensitive_fields(new_prefs, passphrase)
     new_prefs = encrypt_sensitive_fields(new_prefs, passphrase)
-    
+
     try:
         with open(temp_file, "w", encoding="utf-8") as file:
             json.dump(new_prefs, file, indent=4)
