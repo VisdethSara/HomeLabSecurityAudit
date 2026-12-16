@@ -162,7 +162,7 @@ def decrypt_sensitive_fields(prefs, passphrase=None):
 
 def save_config(new_prefs: dict, save_file=PREF_JSON, passphrase=None):
     passphrase = get_passphrase(passphrase)
-    temp_file = Path(f"{PREF_JSON}.tmp")
+    temp_file = Path(f"{save_file}.tmp")
 
     decrypt_sensitive_fields(new_prefs, passphrase)
     new_prefs = encrypt_sensitive_fields(new_prefs, passphrase)
