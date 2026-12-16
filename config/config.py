@@ -162,14 +162,19 @@ def decrypt_sensitive_fields(prefs, passphrase=None):
 
 def save_config(new_prefs: dict, save_file=PREF_JSON, passphrase=None):
     passphrase = get_passphrase(passphrase)
+    temp_file = Path(f"{PREF_JSON}.tmp")
 
     decrypt_sensitive_fields(new_prefs, passphrase)
     new_prefs = encrypt_sensitive_fields(new_prefs, passphrase)
-
+    
     try:
-        with open(save_file, "w", encoding="utf-8") as file:
+        with open(temp_file, "w", encoding="utf-8") as file:
             json.dump(new_prefs, file, indent=4)
-    except Exception as e:
+
+        temp_file.replace(PREF_JSON)
+
+    except (OSError, TypeError, ValueError) as e:
+        temp_file.unlink(missing_ok=True)
         print(f"Error: Failed to save config: {e}")
 
 
