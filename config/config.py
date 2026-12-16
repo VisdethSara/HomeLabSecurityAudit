@@ -11,7 +11,7 @@ DEFAULT_PREFS = {
         "example_service": {
             "enabled": False,
             "type": "example",
-            "connection_info": "Service-specific fields (see the example for your service)"
+            "connection_info": "Service-specific fields (see the example for your service)",
         },
         "Proxmox_1": {
             "enabled": False,
@@ -20,14 +20,14 @@ DEFAULT_PREFS = {
             "user": "root@pam",
             "token_name": "your_token_name",
             "api_key": "your_api_key",
-            "verify_ssl": True
+            "verify_ssl": True,
         },
         "Unraid_1": {
             "enabled": False,
             "type": "unraid",
             "url": "https://unraid.example.com",
             "api_key": "your_api_key",
-            "verify_ssl": True
+            "verify_ssl": True,
         },
         "NPM_1": {
             "enabled": False,
@@ -35,8 +35,8 @@ DEFAULT_PREFS = {
             "url": "https://npm.example.com",
             "identity": "me@example.com",
             "secret": "your_secret",
-            "verify_ssl": True
-        }
+            "verify_ssl": True,
+        },
     }
 }
 
@@ -56,18 +56,26 @@ def load_config():
 
 
 def save_config(new_prefs: dict):
+    temp_file = Path(f"{PREF_JSON}.tmp")
     try:
-        with open(PREF_JSON, "w", encoding="utf-8") as file:
+        with open(temp_file, "w", encoding="utf-8") as file:
             json.dump(new_prefs, file, indent=4)
-    except Exception as e:
+
+        temp_file.replace(PREF_JSON)
+
+    except (OSError, TypeError, ValueError) as e:
+        temp_file.unlink(missing_ok=True)
         print(f"Error: Failed to save config: {e}")
+
 
 def get_services(service_type=None):
     services = {
-            name: service
-            for name, service in prefs["Services"].items()
-            if name != "example_service" and service["enabled"] and (service_type is None or service["type"] == service_type)
-        }
+        name: service
+        for name, service in prefs["Services"].items()
+        if name != "example_service"
+        and service["enabled"]
+        and (service_type is None or service["type"] == service_type)
+    }
 
     return services
 
