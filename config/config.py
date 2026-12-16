@@ -171,7 +171,7 @@ def save_config(new_prefs: dict, save_file=PREF_JSON, passphrase=None):
         with open(temp_file, "w", encoding="utf-8") as file:
             json.dump(new_prefs, file, indent=4)
 
-        temp_file.replace(PREF_JSON)
+        temp_file.replace(save_file)
 
     except (OSError, TypeError, ValueError) as e:
         temp_file.unlink(missing_ok=True)
